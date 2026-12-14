@@ -21,7 +21,7 @@ hongjak-tea/
 │   ├── firestore.rules        # 서버 측 보안 규칙
 │   ├── firestore.indexes.json # 인덱스 구성
 │   └── README.md              # 데이터 구조와 운영 주의사항
-├── .github/workflows/pages.yml # GitHub Pages 배포
+├── scripts/check-deploy.mjs    # 운영 배포 전 설정 확인
 ├── firebase.json              # Firebase CLI 설정
 ├── .gitignore
 └── README.md
@@ -55,20 +55,14 @@ Firebase 구성값이 모두 비어 있으면 미리보기로 작동합니다. �
 
 기존 대화에 적힌 비밀번호는 공개 저장소 및 소스에 포함하지 않았습니다. 새 비밀번호 사용을 권장합니다. 일반 부원은 별도 가입 화면 없이 Firebase 익명 인증을 사용합니다.
 
-## 4. GitHub 업로드 및 배포
+## 4. GitHub Pages 배포
 
-GitHub에서 새 빈 저장소를 만든 뒤, 압축 해제한 프로젝트 루트에서 아래 명령을 실행합니다. `YOUR-ID`와 `hongjak-tea`는 본인 계정·저장소 이름으로 수정합니다.
+저장소 루트에는 `.github/workflows/pages.yml`과 `hongjak-tea/`가 함께 있어야 합니다. 이 문서의 명령은 `hongjak-tea/`에서 실행합니다.
 
-```bash
-git init
-git add .
-git commit -m "Initial Hongjak tea collection"
-git branch -M main
-git remote add origin https://github.com/YOUR-ID/hongjak-tea.git
-git push -u origin main
-```
-
-터미널 대신 GitHub Desktop의 Add local repository 또는 GitHub 웹 업로드도 가능합니다. 웹 업로드 시 숨김 폴더 `.github`와 `.gitignore`가 누락되지 않게 확인하세요. GitHub 저장소 → Settings → Pages → Build and deployment → Source에서 **GitHub Actions**를 선택합니다. Actions 탭에서 워크플로를 실행하거나 `main`에 다시 push합니다. 배포 주소는 Pages 설정에서 확인합니다. GitHub Pages는 프론트엔드만 배포합니다. Firestore 규칙은 Firebase에서 별도로 게시해야 합니다.
+1. Firebase 연결과 아래 테스트를 마친 뒤 `node scripts/check-deploy.mjs`를 실행합니다. 필수 웹 설정이 비어 있거나 지정한 로고 파일이 없으면 배포를 중단합니다. 이 검사는 실제 접속 성공을 보장하지 않습니다.
+2. GitHub 저장소 Settings → Pages → Build and deployment → Source에서 GitHub Actions를 선택합니다.
+3. main에 반영하거나 Actions에서 워크플로를 수동 실행하면 검사 후 `hongjak-tea/frontend`만 게시합니다. Firestore 규칙은 별도로 배포합니다.
+4. Actions의 배포 URL에서 관리자 로그인과 두 기기 간 동기화를 확인합니다. 문제 발생 시 이전 정상 커밋으로 변경을 되돌려 다시 배포합니다. 프론트엔드 재배포는 DB를 복구하지 않습니다.
 
 ## 5. Firebase CLI로 백엔드 배포 (선택)
 
@@ -108,6 +102,13 @@ firebase deploy --only firestore:rules,firestore:indexes
 
 공식 문서: [Firebase 웹 설정](https://firebase.google.com/docs/web/setup) · [익명 인증](https://firebase.google.com/docs/auth/web/anonymous-auth) · [Firestore 보안 규칙](https://firebase.google.com/docs/firestore/security/get-started)
 
-### 검증 결과 및 로컬 단위 테스트
+### 로컬 검증
 
-JavaScript 구문 검사와 JSON 형식 검사, 로컬 미리보기 데이터 모듈의 권한·등록·수정·보관·복원·시음평·재시작 저장 단위 테스트를 수행했습니다. Node.js 22 이상에서 `node --test backend/tests/demo.test.mjs`로 재실행할 수 있습니다. 제작 환경의 브라우저 접속이 차단되어 실제 UI 테스트 및 Firebase 연결/보안 규칙 에뮬레이터 테스트는 수행하지 못했습니다. 배포 전 위 체크리스트를 실행하세요. GitHub Free에서 Pages를 쓰려면 일반적으로 공개 저장소를 이용해야 하며, 공개 저장소에는 비밀 정보를 저장하지 마세요.
+Node.js 22.12 이상을 사용합니다. 보안 규칙 테스트에는 Firebase CLI와 Java 21이 필요합니다. 에뮬레이터 전용 프로젝트 ID를 유지하세요.
+
+```sh
+node --test backend/tests/demo.test.mjs
+firebase emulators:exec --only firestore --project demo-hongjak "node --test backend/tests/rules.test.mjs"
+```
+
+Python Playwright와 Chromium이 설치된 환경에서 Firebase 설정이 비어 있는 사본으로 `python backend/tests/browser.py`를 실행합니다. 테스트는 임시 브라우저에서 외부 요청을 차단하고 320, 390, 1280px 화면으로 검색, 필터, 등록, 수정, 시음평, 보관, 복원 및 재접속을 확인합니다.

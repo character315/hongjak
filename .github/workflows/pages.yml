@@ -18,10 +18,19 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Verify frontend and demo
+        working-directory: hongjak-tea
+        run: |
+          for file in frontend/js/*.js; do node --input-type=module --check < "$file"; done
+          node --test backend/tests/demo.test.mjs
+          node scripts/check-deploy.mjs
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: frontend
+          path: hongjak-tea/frontend
       - name: Deploy
         id: deployment
         uses: actions/deploy-pages@v4
