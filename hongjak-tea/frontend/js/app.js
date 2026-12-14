@@ -6,7 +6,10 @@ const make=(tag,cls,content)=>{const el=document.createElement(tag);if(cls)el.cl
 const button=(text,cls,fn)=>{const b=make('button',cls,text);b.type='button';b.addEventListener('click',fn);return b;};
 const field=(form,name)=>form.elements.namedItem(name);
 const notice=(text,error=false)=>{$('notice').textContent=text;$('notice').hidden=!text;$('notice').classList.toggle('error',error);};
-const errText=e=>e?.code==='permission-denied'?'접근 권한이 없습니다. Firebase 보안 규칙과 관리자 권한을 확인해 주세요.':e?.code?.startsWith('auth/')?'로그인 또는 인증에 실패했습니다. 설정과 계정 정보를 확인해 주세요.':e?.message||'처리 중 오류가 발생했습니다.';
+const errText=e=>
+  e?.code==='auth/configuration-not-found'?'Firebase Authentication 설정을 찾을 수 없습니다. 관리자는 로그인 제공업체 설정을 확인해 주세요.':
+  e?.code==='auth/operation-not-allowed'?'로그인 방식이 비활성화되어 있습니다. 관리자는 Firebase의 익명 및 이메일 로그인을 확인해 주세요.':
+  e?.code==='permission-denied'?'접근 권한이 없습니다. Firebase 보안 규칙과 관리자 권한을 확인해 주세요.':e?.code?.startsWith('auth/')?'로그인 또는 인증에 실패했습니다. 설정과 계정 정보를 확인해 주세요.':e?.message||'처리 중 오류가 발생했습니다.';
 const run=async(form,errorId,fn)=>{const b=form.querySelector('[type=submit]');$(errorId).textContent='';b.disabled=true;try{await fn();}catch(e){$(errorId).textContent=errText(e);}finally{b.disabled=false;}};
 let store,session={uid:null,admin:false},teas=[],filter='전체',editingId=null,detailId=null,reviewStop=null,currentReviews=[],reviewInitialized=false;
 function safeImage(value){if(!value)return '';if(/^https:\/\//i.test(value)){try{return new URL(value).href;}catch{return '';}}if(/^(\.\/)?assets\/[a-zA-Z0-9가-힣_.\/-]+$/.test(value)&&!value.includes('..'))return value;return '';}

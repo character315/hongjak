@@ -18,6 +18,13 @@ with ThreadingHTTPServer(("127.0.0.1", 0), handler) as server, sync_playwright()
         page.on("dialog", lambda dialog: dialog.accept())
         page.route("**/*", lambda r: r.continue_() if r.request.url.startswith("http://127.0.0.1:") else r.abort())
         page.set_default_timeout(3000)
+        # Keep the demo isolated even when the checkout has production settings.
+        def demo_config(route):
+            source = (frontend / "js/config.js").read_text()
+            before, rest = source.split("export const firebaseConfig = ", 1)
+            route.fulfill(content_type="text/javascript",
+                          body=before + "export const firebaseConfig = {};" + rest.split(";", 1)[1])
+        page.route("**/js/config.js", demo_config)
         page.goto(f"http://127.0.0.1:{server.server_port}/")
         find = page.locator
         expect(find("#mode")).to_have_text("미리보기")

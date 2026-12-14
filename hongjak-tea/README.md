@@ -111,7 +111,7 @@ node --test backend/tests/demo.test.mjs
 firebase emulators:exec --only firestore --project demo-hongjak "node --test backend/tests/rules.test.mjs"
 ```
 
-Python Playwright와 Chromium이 설치된 환경에서 Firebase 설정이 비어 있는 사본으로 `python backend/tests/browser.py`를 실행합니다. 테스트는 임시 브라우저에서 외부 요청을 차단하고 320, 390, 1280px 화면으로 검색, 필터, 등록, 수정, 시음평, 보관, 복원 및 재접속을 확인합니다.
+Python Playwright와 Chromium이 설치된 환경에서 로컬 사본으로 `python backend/tests/browser.py`를 실행합니다. 테스트는 임시 브라우저에서 Firebase 설정을 빈 값으로 대체하고 외부 요청을 차단하고 320, 390, 1280px 화면으로 검색, 필터, 등록, 수정, 시음평, 보관, 복원 및 재접속을 확인합니다.
 
 ### hongjak 웹 앱 설정 가져오기
 
