@@ -1,3 +1,4 @@
+import {validateWebConfig} from './web-config.js';
 import {firebaseConfig,logoPath,categories,stockLabels} from './config.js';
 import {createDemo} from './demo.js';
 const $=id=>document.getElementById(id);
@@ -28,5 +29,15 @@ $('demo-admin').addEventListener('click',async()=>{await store.login();$('login-
 $('login-form').addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;void run(f,'login-error',async()=>{await store.login(field(f,'email').value.trim(),field(f,'password').value);f.reset();$('login-dialog').close();});});
 $('tea-form').addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;void run(f,'edit-error',async()=>{const fields=Object.fromEntries(['name','brand','category','stock','description','imageUrl'].map(n=>[n,field(f,n).value.trim()]));if(!fields.name||!fields.brand)throw Error('차 이름과 브랜드를 입력해 주세요.');if(fields.imageUrl&&!safeImage(fields.imageUrl))throw Error('HTTPS URL 또는 assets/ 상대 경로를 입력해 주세요.');await store.saveTea(editingId,fields);$('edit-dialog').close();});});
 $('review-form').addEventListener('submit',e=>{e.preventDefault();const f=e.currentTarget;void run(f,'review-error',async()=>{const author=field(f,'author').value.trim(),body=field(f,'body').value.trim();if(!author||!body)throw Error('닉네임과 시음평을 입력해 주세요.');await store.saveReview(detailId,{author,body,rating:Number(field(f,'rating').value)});$('review-heading').textContent='내 시음평 수정';$('review-error').textContent='저장되었습니다.';});});
-async function start(){if(logoPath){const logo=$('logo');logo.addEventListener('load',()=>{logo.hidden=false;$('wordmark').hidden=true;});logo.src=logoPath;}try{const configured=Object.values(firebaseConfig).some(v=>v);if(configured){if(!firebaseConfig.apiKey||!firebaseConfig.projectId||!firebaseConfig.appId)throw Error('Firebase 구성값이 불완전합니다.');const {createFirebase}=await import('./firebase.js');store=await createFirebase(firebaseConfig);$('mode').textContent='Firebase 연결';}else{store=createDemo();$('mode').textContent='미리보기';notice('미리보기 모드 · 예시 데이터이며 변경 내용은 이 브라우저에만 저장됩니다. Firebase 설정 후 실제 공동 찻장으로 전환됩니다.');$('login-form').hidden=true;$('demo-login').hidden=false;}$('admin-toggle').disabled=false;store.onSession(updateSession);store.watchTeas(items=>{teas=items;renderTeas();if(detailId)renderDetail();},e=>{notice(errText(e),true);$('tea-grid').replaceChildren(make('p','empty','차 목록을 불러오지 못했습니다.'));});}catch(e){$('mode').textContent='연결 오류';notice(errText(e),true);$('tea-grid').replaceChildren(make('p','empty','Firebase 설정을 확인한 뒤 다시 접속해 주세요.'));}}
+async function start(){
+  if (logoPath) {
+    const logo = $('logo');
+    logo.classList.toggle('capture', /hongjak-capture\.(png|jpe?g)$/i.test(logoPath));
+    logo.addEventListener('load', () => {
+      logo.hidden = false;
+      $('wordmark').hidden = !logo.classList.contains('capture');
+    });
+    logo.src = logoPath;
+  }
+  try{const configured=Object.values(firebaseConfig).some(v=>v);if(configured){validateWebConfig(firebaseConfig);const {createFirebase}=await import('./firebase.js');store=await createFirebase(firebaseConfig);$('mode').textContent='Firebase 연결';}else{store=createDemo();$('mode').textContent='미리보기';notice('미리보기 모드 · 예시 데이터이며 변경 내용은 이 브라우저에만 저장됩니다. Firebase 설정 후 실제 공동 찻장으로 전환됩니다.');$('login-form').hidden=true;$('demo-login').hidden=false;}$('admin-toggle').disabled=false;store.onSession(updateSession);store.watchTeas(items=>{teas=items;renderTeas();if(detailId)renderDetail();},e=>{notice(errText(e),true);$('tea-grid').replaceChildren(make('p','empty','차 목록을 불러오지 못했습니다.'));});}catch(e){$('mode').textContent='연결 오류';notice(errText(e),true);$('tea-grid').replaceChildren(make('p','empty','Firebase 설정을 확인한 뒤 다시 접속해 주세요.'));}}
 void start();

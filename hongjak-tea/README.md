@@ -112,3 +112,14 @@ firebase emulators:exec --only firestore --project demo-hongjak "node --test bac
 ```
 
 Python Playwright와 Chromium이 설치된 환경에서 Firebase 설정이 비어 있는 사본으로 `python backend/tests/browser.py`를 실행합니다. 테스트는 임시 브라우저에서 외부 요청을 차단하고 320, 390, 1280px 화면으로 검색, 필터, 등록, 수정, 시음평, 보관, 복원 및 재접속을 확인합니다.
+
+### hongjak 웹 앱 설정 가져오기
+
+Firebase 콘솔의 프로젝트 설정 → 일반 → 내 앱 → 웹 앱 → SDK 설정 및 구성에서 공개 구성 객체만 JSON 형식으로 저장합니다. 키 이름과 값에 큰따옴표를 사용합니다. 서비스 계정 파일이나 비밀번호는 사용하지 않습니다.
+
+```sh
+node scripts/configure.mjs < /path/to/web-config.json
+node scripts/check-deploy.mjs
+```
+
+이 명령은 로컬 웹 설정을 갱신합니다. Realtime Database의 URL이 있어도 차와 시음평 저장에는 Cloud Firestore의 기본 데이터베이스가 필요합니다. 기존 Realtime Database 데이터는 자동 이전되지 않습니다.
